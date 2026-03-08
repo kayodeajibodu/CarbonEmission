@@ -1,0 +1,51 @@
+
+
+# services:
+#   mlflow:
+#     image: ghcr.io/mlflow/mlflow:v3.10.1
+#     ports:
+#       - "5000:5000"
+#     volumes:
+#       - ./mlruns:/mlflow/mlruns
+#       - ./mlartifacts:/mlflow/mlartifacts
+#     command: >
+#       mlflow server
+#       --host 0.0.0.0
+#       --port 5000
+#       --backend-store-uri sqlite:///mlflow/mlflow.db
+#       --default-artifact-root /mlflow/mlartifacts
+#       --serve-artifacts
+#       --cors-allowed-origins "*"
+#     restart: unless-stopped    
+
+#   esg-api:
+#     build: .
+#     ports:
+#       - "8000:8000"
+#     environment:
+#       - MLFLOW_TRACKING_URI=http://mlflow:5000
+#       - ESG_DATA_PATH=/app/data/ESG_Data.csv
+#        - MLFLOW_ALLOWED_REQUEST_HOSTS=* # Allow all hosts for MLflow tracking server
+#     volumes:
+#       - ./data:/app/data
+#       - ./mlartifacts:/mlartifacts
+#     depends_on:
+#       - mlflow
+#     restart: unless-stopped
+
+
+  #   For local testing, you can uncomment the following lines to mount your local app code and data directly into the container. Make sure to adjust paths as needed.
+  
+ services:
+  esg-api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app/data:/app/data
+      - ./app/models:/app/models  # Mount models directory
+    environment:
+      - ESG_DATA_PATH=/app/data/ESG_Data.csv
+      # Add any other environment variables your app needs
+      # - API_KEY=your-key-here  # Uncomment if needed
+    restart: unless-stopped
